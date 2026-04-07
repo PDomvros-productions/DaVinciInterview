@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Συνέντευξη με τον Leonardo da Vinci</title>
+    <style>
+        /* CSS για την εμφάνιση της σελίδας */
+        body { 
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; 
+            background-color: #f5efe6; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+        }
+        .chat-container { 
+            width: 90%; 
+            max-width: 800px; 
+            height: 80vh; 
+            background: #ffffff; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+            border: 2px solid #8b5a2b;
+        }
+        .header { 
+            background: #6b4423; 
+            color: #f2e8cf; 
+            padding: 20px; 
+            text-align: center; 
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        #chat-log { 
+            flex: 1; 
+            padding: 20px; 
+            overflow-y: auto; 
+            background-image: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url('https://www.transparenttextures.com/patterns/paper.png');
+        }
+        .message { 
+            margin-bottom: 20px; 
+            padding: 15px; 
+            border-radius: 10px; 
+            line-height: 1.6;
+            max-width: 85%;
+        }
+        .bot { 
+            background: #fdf2e9; 
+            color: #4a332d; 
+            align-self: flex-start; 
+            border-left: 5px solid #8b5a2b;
+            margin-right: auto;
+        }
+        .user { 
+            background: #e8f4f8; 
+            color: #2c3e50; 
+            align-self: flex-end; 
+            border-right: 5px solid #3498db;
+            margin-left: auto;
+            text-align: right;
+        }
+        .input-area { 
+            display: flex; 
+            padding: 20px; 
+            background: #eee; 
+            border-top: 1px solid #ccc;
+        }
+        input { 
+            flex: 1; 
+            padding: 12px 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 25px; 
+            outline: none; 
+            font-size: 1rem;
+        }
+        button { 
+            padding: 10px 25px; 
+            margin-left: 10px; 
+            background: #6b4423; 
+            color: white; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            transition: 0.3s;
+        }
+        button:hover { background: #8b5a2b; }
+        .loading { font-style: italic; color: #888; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">Leonardo da Vinci: Η Συνέντευξη</div>
+    <div id="chat-log" style="display: flex; flex-direction: column;">
+        <div class="message bot">
+            Καλώς ορίσατε, νέοι μου φίλοι! Είμαι ο Λεονάρντο από το Βίντσι. Η περιέργεια είναι το κλειδί της γνώσης. Τι θα θέλατε να με ρωτήσετε για τους πίνακες, τις μηχανές ή τις παρατηρήσεις μου για τη φύση;
+        </div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Ρωτήστε τον Λεονάρντο..." onkeypress="if(event.key === 'Enter') askDaVinci()">
+        <button onclick="askDaVinci()">Αποστολή</button>
+    </div>
+</div>
+
+<script type="module">
+    import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+    // Το API Key σας ενσωματωμένο
+    const API_KEY = "AIzaSyCxC_GerM18cCxlX88VSRpJn6Ts_F1WF0I";
+    const genAI = new GoogleGenerativeAI(API_KEY);
+    
+    // Ρύθμιση του μοντέλου με οδηγίες προσωπικότητας
+    const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        systemInstruction: "Είσαι ο Λεονάρντο ντα Βίντσι. Απαντάς σε μαθητές 14 ετών στα ελληνικά. Το ύφος σου είναι σοφό, ευγενικό, γεμάτο ενθουσιασμό για την επιστήμη και την τέχνη. Ενθαρρύνεις την παρατήρηση και την κριτική σκέψη. Μην απαντάς ως AI, αλλά πάντα ως ο ιστορικός Λεονάρντο."
+    });
+
+    window.askDaVinci = async function() {
+        const inputField = document.getElementById('userInput');
+        const log = document.getElementById('chat-log');
+        const userText = inputField.value.trim();
+
+        if (!userText) return;
+
+        // Εμφάνιση μηνύματος χρήστη
+        log.innerHTML += `<div class="message user"><b>Εσείς:</b><br>${userText}</div>`;
+        inputField.value = "";
+        
+        // Μήνυμα αναμονής
+        const loadingId = "loading-" + Date.now();
+        log.innerHTML += `<div class="message bot loading" id="${loadingId}">Ο Λεονάρντο σκέφτεται και σχεδιάζει...</div>`;
+        log.scrollTop = log.scrollHeight;
+
+        try {
+            const result = await model.generateContent(userText);
+            const response = await result.response;
+            const text = response.text();
+            
+            // Αφαίρεση μηνύματος αναμονής και εμφάνιση απάντησης
+            document.getElementById(loadingId).remove();
+            log.innerHTML += `<div class="message bot"><b>Λεονάρντο:</b><br>${text}</div>`;
+        } catch (error) {
+            document.getElementById(loadingId).remove();
+            log.innerHTML += `<div class="message bot">Ω, τα γρανάζια της μηχανής μου κόλλησαν! Παρακαλώ ελέγξτε τη σύνδεση ή το API Key.</div>`;
+            console.error(error);
+        }
+        
+        log.scrollTop = log.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
