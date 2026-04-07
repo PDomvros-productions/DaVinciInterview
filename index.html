@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Συνέντευξη με τον Leonardo da Vinci</title>
     <style>
-        /* CSS για την εμφάνιση της σελίδας */
         body { 
             font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; 
             background-color: #f5efe6; 
@@ -16,9 +15,9 @@
             height: 100vh; 
         }
         .chat-container { 
-            width: 90%; 
+            width: 95%; 
             max-width: 800px; 
-            height: 80vh; 
+            height: 85vh; 
             background: #ffffff; 
             border-radius: 15px; 
             box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
@@ -39,34 +38,34 @@
             flex: 1; 
             padding: 20px; 
             overflow-y: auto; 
-            background-image: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url('https://www.transparenttextures.com/patterns/paper.png');
+            display: flex;
+            flex-direction: column;
+            background-color: #fffdfa;
         }
         .message { 
             margin-bottom: 20px; 
             padding: 15px; 
-            border-radius: 10px; 
+            border-radius: 12px; 
             line-height: 1.6;
-            max-width: 85%;
+            max-width: 80%;
+            word-wrap: break-word;
         }
         .bot { 
             background: #fdf2e9; 
             color: #4a332d; 
             align-self: flex-start; 
             border-left: 5px solid #8b5a2b;
-            margin-right: auto;
         }
         .user { 
             background: #e8f4f8; 
             color: #2c3e50; 
             align-self: flex-end; 
             border-right: 5px solid #3498db;
-            margin-left: auto;
-            text-align: right;
         }
         .input-area { 
             display: flex; 
             padding: 20px; 
-            background: #eee; 
+            background: #f0f0f0; 
             border-top: 1px solid #ccc;
         }
         input { 
@@ -85,41 +84,33 @@
             border: none; 
             border-radius: 25px; 
             cursor: pointer; 
-            transition: 0.3s;
+            font-weight: bold;
         }
         button:hover { background: #8b5a2b; }
-        .loading { font-style: italic; color: #888; font-size: 0.9em; }
+        .loading { font-style: italic; color: #888; }
     </style>
 </head>
 <body>
 
 <div class="chat-container">
-    <div class="header">Leonardo da Vinci: Η Συνέντευξη</div>
-    <div id="chat-log" style="display: flex; flex-direction: column;">
+    <div class="header">Leonardo da Vinci: Ψηφιακός Καλεσμένος</div>
+    <div id="chat-log">
         <div class="message bot">
-            Καλώς ορίσατε, νέοι μου φίλοι! Είμαι ο Λεονάρντο από το Βίντσι. Η περιέργεια είναι το κλειδί της γνώσης. Τι θα θέλατε να με ρωτήσετε για τους πίνακες, τις μηχανές ή τις παρατηρήσεις μου για τη φύση;
+            <b>Λεονάρντο:</b> Καλώς ορίσατε! Είμαι ο Λεονάρντο από το Βίντσι. Η πένα μου και οι μηχανές μου είναι στη διάθεσή σας. Τι θα θέλατε να με ρωτήσετε σήμερα;
         </div>
     </div>
     <div class="input-area">
-        <input type="text" id="userInput" placeholder="Ρωτήστε τον Λεονάρντο..." onkeypress="if(event.key === 'Enter') askDaVinci()">
-        <button onclick="askDaVinci()">Αποστολή</button>
+        <input type="text" id="userInput" placeholder="Γράψτε την ερώτησή σας εδώ..." onkeypress="if(event.key === 'Enter') askDaVinci()">
+        <button onclick="askDaVinci()">Ρωτήστε</button>
     </div>
 </div>
 
-<script type="module">
-    import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
-
-    // Το API Key σας ενσωματωμένο
+<script>
+    // Το κλειδί σας είναι ήδη εδώ
     const API_KEY = "AIzaSyCxC_GerM18cCxlX88VSRpJn6Ts_F1WF0I";
-    const genAI = new GoogleGenerativeAI(API_KEY);
-    
-    // Ρύθμιση του μοντέλου με οδηγίες προσωπικότητας
-    const model = genAI.getGenerativeModel({ 
-        model: "gemini-1.5-flash",
-        systemInstruction: "Είσαι ο Λεονάρντο ντα Βίντσι. Απαντάς σε μαθητές 14 ετών στα ελληνικά. Το ύφος σου είναι σοφό, ευγενικό, γεμάτο ενθουσιασμό για την επιστήμη και την τέχνη. Ενθαρρύνεις την παρατήρηση και την κριτική σκέψη. Μην απαντάς ως AI, αλλά πάντα ως ο ιστορικός Λεονάρντο."
-    });
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
 
-    window.askDaVinci = async function() {
+    async function askDaVinci() {
         const inputField = document.getElementById('userInput');
         const log = document.getElementById('chat-log');
         const userText = inputField.value.trim();
@@ -127,26 +118,42 @@
         if (!userText) return;
 
         // Εμφάνιση μηνύματος χρήστη
-        log.innerHTML += `<div class="message user"><b>Εσείς:</b><br>${userText}</div>`;
+        log.innerHTML += `<div class="message user"><b>Μαθητής:</b><br>${userText}</div>`;
         inputField.value = "";
         
         // Μήνυμα αναμονής
         const loadingId = "loading-" + Date.now();
-        log.innerHTML += `<div class="message bot loading" id="${loadingId}">Ο Λεονάρντο σκέφτεται και σχεδιάζει...</div>`;
+        log.innerHTML += `<div class="message bot loading" id="${loadingId}">Ο Λεονάρντο σκέφτεται...</div>`;
         log.scrollTop = log.scrollHeight;
 
         try {
-            const result = await model.generateContent(userText);
-            const response = await result.response;
-            const text = response.text();
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: "Είσαι ο Λεονάρντο ντα Βίντσι. Απαντάς σε μαθητές 14 ετών στα ελληνικά. Το ύφος σου είναι σοφό, ευγενικό και γεμάτο περιέργεια. Ενθαρρύνεις την επιστήμη και την τέχνη. Απάντα σύντομα και ουσιαστικά. Ερώτηση: " + userText
+                        }]
+                    }]
+                })
+            });
+
+            const data = await response.json();
             
-            // Αφαίρεση μηνύματος αναμονής και εμφάνιση απάντησης
-            document.getElementById(loadingId).remove();
-            log.innerHTML += `<div class="message bot"><b>Λεονάρντο:</b><br>${text}</div>`;
+            // Έλεγχος αν η απάντηση είναι έγκυρη
+            if (data.candidates && data.candidates[0].content.parts[0].text) {
+                const reply = data.candidates[0].content.parts[0].text;
+                document.getElementById(loadingId).remove();
+                log.innerHTML += `<div class="message bot"><b>Λεονάρντο:</b><br>${reply}</div>`;
+            } else {
+                throw new Error("Invalid Response");
+            }
+
         } catch (error) {
-            document.getElementById(loadingId).remove();
-            log.innerHTML += `<div class="message bot">Ω, τα γρανάζια της μηχανής μου κόλλησαν! Παρακαλώ ελέγξτε τη σύνδεση ή το API Key.</div>`;
-            console.error(error);
+            if (document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+            log.innerHTML += `<div class="message bot"><b>Λεονάρντο:</b> Ω, φαίνεται πως τα γρανάζια της επικοινωνίας μας κόλλησαν. Βεβαιωθείτε ότι το API Key είναι ενεργό και ότι έχετε σύνδεση στο διαδίκτυο.</div>`;
+            console.error("Error details:", error);
         }
         
         log.scrollTop = log.scrollHeight;
